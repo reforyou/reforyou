@@ -1,1304 +1,1731 @@
 <!DOCTYPE html>
 <html lang="ru">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>РЕФАУНД — Официальный магазин и байер-сервис</title>
-    <style>
-        :root {
-            --bg: #050505;
-            --surface: rgba(12, 12, 12, 0.78);
-            --fg: #ffffff;
-            --mute: #a3a3a3;
-            --line: rgba(255, 255, 255, 0.88);
-            --line-soft: rgba(255, 255, 255, 0.2);
-            --glow-strong: rgba(255, 255, 255, 0.16);
-            --glow-soft: rgba(255, 255, 255, 0.08);
-            box-sizing: border-box;
-            scroll-behavior: smooth;
-            padding-top: env(safe-area-inset-top, 0px);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
-        }
-
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--fg);
-            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-            line-height: 1.55;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* ===== Красивое белое свечение заднего фона ===== */
-        .bg-glow-layer {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            overflow: hidden;
-        }
-
-        .orb {
-            position: absolute;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.06) 38%, rgba(255, 255, 255, 0) 72%);
-            filter: blur(55px);
-            will-change: transform, opacity;
-        }
-
-        .orb-1 {
-            width: 680px;
-            height: 680px;
-            top: -220px;
-            left: -140px;
-            animation: floatOrb1 14s ease-in-out infinite alternate;
-        }
-
-        .orb-2 {
-            width: 620px;
-            height: 620px;
-            top: 28%;
-            right: -200px;
-            opacity: 0.85;
-            animation: floatOrb2 18s ease-in-out infinite alternate;
-        }
-
-        .orb-3 {
-            width: 540px;
-            height: 540px;
-            bottom: -220px;
-            left: 30%;
-            opacity: 0.7;
-            animation: floatOrb3 16s ease-in-out infinite alternate;
-        }
-
-        .cursor-glow {
-            position: fixed;
-            width: 440px;
-            height: 440px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0) 70%);
-            filter: blur(30px);
-            pointer-events: none;
-            z-index: 0;
-            transform: translate3d(-50%, -50%, 0);
-            opacity: 0;
-            transition: opacity 0.4s ease;
-            will-change: transform;
-        }
-
-        @keyframes floatOrb1 {
-            0% {
-                transform: translate3d(0, 0, 0) scale(1);
-                opacity: 0.75;
-            }
-
-            100% {
-                transform: translate3d(90px, 60px, 0) scale(1.14);
-                opacity: 1;
-            }
-        }
-
-        @keyframes floatOrb2 {
-            0% {
-                transform: translate3d(0, 0, 0) scale(1.05);
-                opacity: 0.65;
-            }
-
-            100% {
-                transform: translate3d(-85px, -55px, 0) scale(0.92);
-                opacity: 0.95;
-            }
-        }
-
-        @keyframes floatOrb3 {
-            0% {
-                transform: translate3d(0, 0, 0) scale(0.95);
-                opacity: 0.55;
-            }
-
-            100% {
-                transform: translate3d(60px, -70px, 0) scale(1.15);
-                opacity: 0.85;
-            }
-        }
-
-        /* ===== Верхняя официальная панель ===== */
-        .topbar {
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            background: rgba(5, 5, 5, 0.82);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--line-soft);
-        }
-
-        .topbar-inner {
-            max-width: 980px;
-            margin: 0 auto;
-            padding: 14px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-        }
-
-        .brand {
-            font-weight: 800;
-            font-size: 16px;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            text-decoration: none;
-            color: var(--fg);
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #fff;
-            box-shadow: 0 0 12px #fff;
-            animation: pulseDot 2.2s ease-in-out infinite;
-        }
-
-        @keyframes pulseDot {
-
-            0%,
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-
-            50% {
-                transform: scale(1.35);
-                opacity: 0.45;
-            }
-        }
-
-        .nav {
-            display: flex;
-            gap: 24px;
-            align-items: center;
-        }
-
-        .nav a {
-            color: var(--mute);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-            position: relative;
-            transition: color 0.25s ease;
-        }
-
-        .nav a::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            bottom: -4px;
-            width: 100%;
-            height: 1px;
-            background: var(--fg);
-            transform: scaleX(0);
-            transform-origin: right;
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .nav a:hover {
-            color: var(--fg);
-        }
-
-        .nav a:hover::after {
-            transform: scaleX(1);
-            transform-origin: left;
-        }
-
-        /* ===== Основной контейнер ===== */
-        main {
-            position: relative;
-            z-index: 1;
-            max-width: 980px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        header {
-            padding: 88px 0 64px;
-            border-bottom: 2px solid var(--line);
-        }
-
-        .eyebrow {
-            display: inline-block;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            border: 1px solid var(--line-soft);
-            padding: 6px 12px;
-            margin-bottom: 24px;
-            color: var(--fg);
-            background: rgba(255, 255, 255, 0.04);
-        }
-
-        h1 {
-            font-size: clamp(42px, 8.8vw, 92px);
-            line-height: 0.94;
-            letter-spacing: -0.04em;
-            margin: 0 0 24px;
-            font-weight: 800;
-            text-shadow: 0 0 38px rgba(255, 255, 255, 0.2);
-        }
-
-        header p {
-            max-width: 580px;
-            color: var(--mute);
-            font-size: 18px;
-            margin: 0 0 34px;
-        }
-
-        .hero-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
-        }
-
-        /* ===== Кнопки и анимации при нажатии ===== */
-        .btn {
-            position: relative;
-            overflow: hidden;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            background: var(--fg);
-            color: var(--bg);
-            padding: 15px 28px;
-            font-weight: 700;
-            text-decoration: none;
-            border: 2px solid var(--fg);
-            cursor: pointer;
-            font-size: 15px;
-            font-family: inherit;
-            letter-spacing: 0.01em;
-            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
-            isolation: isolate;
-            user-select: none;
-        }
-
-        .btn::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: var(--bg);
-            transform: translateY(102%);
-            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-            z-index: -1;
-        }
-
-        .btn:hover {
-            color: var(--fg);
-            box-shadow: 0 0 28px rgba(255, 255, 255, 0.28);
-            transform: translateY(-2px);
-        }
-
-        .btn:hover::before {
-            transform: translateY(0);
-        }
-
-        .btn:active {
-            transform: translateY(1px) scale(0.96);
-            box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
-        }
-
-        .btn:focus-visible {
-            outline: 3px solid var(--fg);
-            outline-offset: 4px;
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: var(--fg);
-        }
-
-        .btn-outline::before {
-            background: var(--fg);
-        }
-
-        .btn-outline:hover {
-            color: var(--bg);
-        }
-
-        /* Волна (Ripple) при клике */
-        .ripple {
-            position: absolute;
-            border-radius: 50%;
-            background: currentColor;
-            opacity: 0.35;
-            transform: scale(0);
-            animation: rippleEffect 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            pointer-events: none;
-            z-index: 2;
-        }
-
-        @keyframes rippleEffect {
-            to {
-                transform: scale(3.6);
-                opacity: 0;
-            }
-        }
-
-        /* Глобальное кольцо при нажатии на интерактивные элементы */
-        .click-ring {
-            position: fixed;
-            width: 24px;
-            height: 24px;
-            border: 2px solid rgba(255, 255, 255, 0.85);
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 999;
-            transform: translate(-50%, -50%) scale(0.4);
-            animation: clickRingAnim 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        @keyframes clickRingAnim {
-            to {
-                transform: translate(-50%, -50%) scale(3.2);
-                opacity: 0;
-            }
-        }
-
-        /* ===== Секции ===== */
-        section {
-            padding: 64px 0;
-            border-bottom: 2px solid var(--line);
-        }
-
-        .section-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            gap: 16px;
-            margin-bottom: 32px;
-            flex-wrap: wrap;
-        }
-
-        h2 {
-            font-size: clamp(28px, 4vw, 38px);
-            letter-spacing: -0.025em;
-            margin: 0;
-            line-height: 1.05;
-        }
-
-        .section-note {
-            color: var(--mute);
-            font-size: 14px;
-            max-width: 360px;
-            margin: 0;
-        }
-
-        /* ===== Блок преимуществ ===== */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            border: 2px solid var(--line);
-            background: var(--surface);
-            backdrop-filter: blur(10px);
-        }
-
-        .stat-item {
-            padding: 26px;
-            border-right: 2px solid var(--line);
-            transition: background-color 0.25s ease;
-        }
-
-        .stat-item:last-child {
-            border-right: 0;
-        }
-
-        .stat-item:hover {
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .stat-value {
-            font-size: 36px;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            margin-bottom: 6px;
-        }
-
-        .stat-label {
-            color: var(--mute);
-            font-size: 14px;
-        }
-
-        /* ===== Сетка тарифов ===== */
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 0;
-            border: 2px solid var(--line);
-            background: var(--surface);
-            backdrop-filter: blur(12px);
-            box-shadow: 0 0 60px rgba(255, 255, 255, 0.06);
-        }
-
-        .plan {
-            position: relative;
-            padding: 32px 28px;
-            border-right: 2px solid var(--line);
-            display: flex;
-            flex-direction: column;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .plan:last-child {
-            border-right: 0;
-        }
-
-        .plan:not(.hot):hover {
-            background: rgba(255, 255, 255, 0.05);
-            box-shadow: inset 0 0 36px rgba(255, 255, 255, 0.07);
-        }
-
-        .plan.hot {
-            background: var(--fg);
-            color: var(--bg);
-            box-shadow: 0 0 48px rgba(255, 255, 255, 0.22);
-        }
-
-        .plan.clicked-flash {
-            animation: cardPulse 0.45s ease;
-        }
-
-        @keyframes cardPulse {
-            0% {
-                transform: scale(1);
-            }
-
-            40% {
-                transform: scale(0.985);
-            }
-
-            100% {
-                transform: scale(1);
-            }
-        }
-
-        .plan-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .plan h3 {
-            margin: 0;
-            font-size: 23px;
-            letter-spacing: -0.02em;
-        }
-
-        .badge {
-            font-size: 11px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            padding: 4px 8px;
-            border: 1.5px solid currentColor;
-        }
-
-        .plan-desc {
-            font-size: 14px;
-            color: var(--mute);
-            margin: 8px 0 0;
-        }
-
-        .plan.hot .plan-desc {
-            color: #444;
-        }
-
-        .price {
-            font-size: 48px;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            margin: 14px 0 22px;
-            line-height: 1;
-        }
-
-        .price span {
-            font-size: 15px;
-            font-weight: 600;
-            opacity: 0.65;
-            letter-spacing: 0;
-        }
-
-        .plan ul {
-            list-style: none;
-            padding: 0;
-            margin: 0 0 28px;
-            flex: 1;
-        }
-
-        .plan li {
-            position: relative;
-            padding-left: 20px;
-            margin-bottom: 11px;
-            font-size: 15px;
-        }
-
-        .plan li::before {
-            content: "—";
-            position: absolute;
-            left: 0;
-            font-weight: 700;
-            opacity: 0.65;
-        }
-
-        .plan .btn {
-            width: 100%;
-        }
-
-        .plan.hot .btn {
-            background: var(--bg);
-            color: var(--fg);
-            border-color: var(--bg);
-        }
-
-        .plan.hot .btn::before {
-            background: var(--fg);
-        }
-
-        .plan.hot .btn:hover {
-            color: var(--bg);
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
-        }
-
-        /* ===== FAQ Аккордеон ===== */
-        .faq-list {
-            border-top: 2px solid var(--line);
-        }
-
-        .faq-item {
-            border-bottom: 1px solid var(--line-soft);
-            transition: background-color 0.25s ease;
-        }
-
-        .faq-item:hover {
-            background: rgba(255, 255, 255, 0.03);
-        }
-
-        .faq-trigger {
-            width: 100%;
-            background: transparent;
-            border: 0;
-            color: var(--fg);
-            font-family: inherit;
-            font-size: 17px;
-            font-weight: 700;
-            text-align: left;
-            padding: 20px 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            cursor: pointer;
-            transition: transform 0.15s ease;
-        }
-
-        .faq-trigger:active {
-            transform: scale(0.992);
-        }
-
-        .faq-icon {
-            position: relative;
-            width: 18px;
-            height: 18px;
-            flex-shrink: 0;
-        }
-
-        .faq-icon::before,
-        .faq-icon::after {
-            content: "";
-            position: absolute;
-            top: 50%;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: var(--fg);
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-        }
-
-        .faq-icon::after {
-            transform: rotate(90deg);
-        }
-
-        .faq-item.open .faq-icon::after {
-            transform: rotate(0deg);
-            opacity: 0;
-        }
-
-        .faq-panel {
-            display: grid;
-            grid-template-rows: 0fr;
-            transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .faq-item.open .faq-panel {
-            grid-template-rows: 1fr;
-        }
-
-        .faq-content {
-            overflow: hidden;
-        }
-
-        .faq-content p {
-            margin: 0;
-            padding: 0 8px 20px;
-            color: var(--mute);
-            max-width: 720px;
-            font-size: 15px;
-        }
-
-        /* ===== Футер ===== */
-        footer {
-            padding: 40px 0 60px;
-            color: var(--mute);
-            font-size: 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        /* ===== Анимация появления при прокрутке ===== */
-        .reveal {
-            opacity: 0;
-            transform: translateY(26px);
-            filter: blur(4px);
-            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.7s ease;
-        }
-
-        .reveal.visible {
-            opacity: 1;
-            transform: translateY(0);
-            filter: blur(0);
-        }
-
-        .delay-1 {
-            transition-delay: 0.08s;
-        }
-
-        .delay-2 {
-            transition-delay: 0.16s;
-        }
-
-        .delay-3 {
-            transition-delay: 0.24s;
-        }
-
-        /* ===== Модальное окно оформления ===== */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.28s ease;
-        }
-
-        .modal-backdrop.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .modal {
-            width: 100%;
-            max-width: 460px;
-            background: #080808;
-            border: 2px solid var(--fg);
-            padding: 32px;
-            position: relative;
-            box-shadow: 0 0 70px rgba(255, 255, 255, 0.18);
-            transform: translateY(22px) scale(0.96);
-            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .modal-backdrop.active .modal {
-            transform: translateY(0) scale(1);
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            width: 36px;
-            height: 36px;
-            background: transparent;
-            border: 1px solid var(--line-soft);
-            color: var(--fg);
-            font-size: 20px;
-            cursor: pointer;
-            display: grid;
-            place-items: center;
-            transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
-        }
-
-        .modal-close:hover {
-            background: var(--fg);
-            color: var(--bg);
-        }
-
-        .modal-close:active {
-            transform: scale(0.9);
-        }
-
-        .modal h3 {
-            margin: 0 0 6px;
-            font-size: 24px;
-            letter-spacing: -0.02em;
-        }
-
-        .modal-sub {
-            margin: 0 0 24px;
-            color: var(--mute);
-            font-size: 14px;
-        }
-
-        .field {
-            margin-bottom: 16px;
-        }
-
-        .field label {
-            display: block;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-bottom: 6px;
-            color: var(--mute);
-        }
-
-        .field input {
-            width: 100%;
-            padding: 13px 14px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1.5px solid var(--line-soft);
-            color: var(--fg);
-            font-family: inherit;
-            font-size: 15px;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .field input:focus {
-            outline: none;
-            border-color: var(--fg);
-            box-shadow: 0 0 18px rgba(255, 255, 255, 0.14);
-        }
-
-        .modal .btn {
-            width: 100%;
-            margin-top: 8px;
-        }
-
-        .success-box {
-            display: none;
-            text-align: center;
-            padding: 12px 0 4px;
-        }
-
-        .success-box.active {
-            display: block;
-            animation: fadeInScale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .check-circle {
-            width: 58px;
-            height: 58px;
-            border: 2px solid var(--fg);
-            border-radius: 50%;
-            margin: 0 auto 18px;
-            display: grid;
-            place-items: center;
-            font-size: 26px;
-            box-shadow: 0 0 30px rgba(255, 255, 255, 0.28);
-        }
-
-        @keyframes fadeInScale {
-            from {
-                opacity: 0;
-                transform: scale(0.92);
-            }
-
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        /* ===== Уведомление (Toast) ===== */
-        .toast {
-            position: fixed;
-            right: 24px;
-            bottom: 24px;
-            z-index: 120;
-            background: var(--fg);
-            color: var(--bg);
-            border: 2px solid var(--fg);
-            padding: 14px 20px;
-            font-weight: 700;
-            font-size: 14px;
-            box-shadow: 0 10px 40px rgba(255, 255, 255, 0.25);
-            transform: translateY(120%);
-            opacity: 0;
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-        }
-
-        .toast.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
-
-        @media (max-width: 760px) {
-            .nav {
-                display: none;
-            }
-
-            header {
-                padding: 56px 0 44px;
-            }
-
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .stat-item {
-                border-right: 0;
-                border-bottom: 2px solid var(--line);
-            }
-
-            .stat-item:last-child {
-                border-bottom: 0;
-            }
-
-            .plan {
-                border-right: 0;
-                border-bottom: 2px solid var(--line);
-            }
-
-            .plan:last-child {
-                border-bottom: 0;
-            }
-
-            .toast {
-                left: 16px;
-                right: 16px;
-                bottom: 16px;
-                text-align: center;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-
-            *,
-            *::before,
-            *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-            }
-
-            .reveal {
-                opacity: 1;
-                transform: none;
-                filter: none;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>РЕФАУНД — Ликвидные шопы, дроповоды и сопровождение</title>
+<style>
+:root {
+  --bg: #050505;
+  --surface: rgba(12, 12, 12, 0.8);
+  --fg: #ffffff;
+  --mute: #a3a3a3;
+  --line: rgba(255, 255, 255, 0.88);
+  --line-soft: rgba(255, 255, 255, 0.2);
+  --glow-strong: rgba(255, 255, 255, 0.16);
+  --glow-soft: rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== Белое свечение заднего фона ===== */
+.bg-glow-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.06) 38%, rgba(255, 255, 255, 0) 72%);
+  filter: blur(55px);
+  will-change: transform, opacity;
+}
+
+.orb-1 {
+  width: 680px;
+  height: 680px;
+  top: -220px;
+  left: -140px;
+  animation: floatOrb1 14s ease-in-out infinite alternate;
+}
+
+.orb-2 {
+  width: 620px;
+  height: 620px;
+  top: 28%;
+  right: -200px;
+  opacity: 0.85;
+  animation: floatOrb2 18s ease-in-out infinite alternate;
+}
+
+.orb-3 {
+  width: 540px;
+  height: 540px;
+  bottom: -220px;
+  left: 30%;
+  opacity: 0.7;
+  animation: floatOrb3 16s ease-in-out infinite alternate;
+}
+
+.cursor-glow {
+  position: fixed;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0) 70%);
+  filter: blur(30px);
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(-50%, -50%, 0);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  will-change: transform;
+}
+
+@keyframes floatOrb1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.75; }
+  100% { transform: translate3d(90px, 60px, 0) scale(1.14); opacity: 1; }
+}
+
+@keyframes floatOrb2 {
+  0% { transform: translate3d(0, 0, 0) scale(1.05); opacity: 0.65; }
+  100% { transform: translate3d(-85px, -55px, 0) scale(0.92); opacity: 0.95; }
+}
+
+@keyframes floatOrb3 {
+  0% { transform: translate3d(0, 0, 0) scale(0.95); opacity: 0.55; }
+  100% { transform: translate3d(60px, -70px, 0) scale(1.15); opacity: 0.85; }
+}
+
+/* ===== Верхняя навигация ===== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(5, 5, 5, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.topbar-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 12px #fff;
+  animation: pulseDot 2.2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.45; }
+}
+
+.nav {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+}
+
+.nav a {
+  color: var(--mute);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  position: relative;
+  transition: color 0.25s ease;
+}
+
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  background: var(--fg);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav a:hover {
+  color: var(--fg);
+}
+
+.nav a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ===== Основной контейнер ===== */
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+header {
+  padding: 88px 0 64px;
+  border-bottom: 2px solid var(--line);
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px solid var(--line-soft);
+  padding: 6px 12px;
+  margin-bottom: 24px;
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+h1 {
+  font-size: clamp(42px, 8.8vw, 92px);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  margin: 0 0 24px;
+  font-weight: 800;
+  text-shadow: 0 0 38px rgba(255, 255, 255, 0.2);
+}
+
+header p {
+  max-width: 600px;
+  color: var(--mute);
+  font-size: 18px;
+  margin: 0 0 34px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* ===== Кнопки и анимации при нажатии ===== */
+.btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--fg);
+  color: var(--bg);
+  padding: 15px 28px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 2px solid var(--fg);
+  cursor: pointer;
+  font-size: 15px;
+  font-family: inherit;
+  letter-spacing: 0.01em;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+  isolation: isolate;
+  user-select: none;
+}
+
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  transform: translateY(102%);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
+}
+
+.btn:hover {
+  color: var(--fg);
+  box-shadow: 0 0 28px rgba(255, 255, 255, 0.28);
+  transform: translateY(-2px);
+}
+
+.btn:hover::before {
+  transform: translateY(0);
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.96);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 4px;
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--fg);
+}
+
+.btn-outline::before {
+  background: var(--fg);
+}
+
+.btn-outline:hover {
+  color: var(--bg);
+}
+
+/* Волна (Ripple) и кольцо при нажатии */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+  transform: scale(0);
+  animation: rippleEffect 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes rippleEffect {
+  to {
+    transform: scale(3.6);
+    opacity: 0;
+  }
+}
+
+.click-ring {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: clickRingAnim 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes clickRingAnim {
+  to {
+    transform: translate(-50%, -50%) scale(3.2);
+    opacity: 0;
+  }
+}
+
+/* ===== Секции ===== */
+section {
+  padding: 64px 0;
+  border-bottom: 2px solid var(--line);
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+
+h2 {
+  font-size: clamp(28px, 4vw, 38px);
+  letter-spacing: -0.025em;
+  margin: 0;
+  line-height: 1.05;
+}
+
+.section-note {
+  color: var(--mute);
+  font-size: 14px;
+  max-width: 390px;
+  margin: 0;
+}
+
+/* ===== Показатели ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 2px solid var(--line);
+  background: var(--surface);
+  backdrop-filter: blur(10px);
+}
+
+.stat-item {
+  padding: 26px;
+  border-right: 2px solid var(--line);
+  transition: background-color 0.25s ease;
+}
+
+.stat-item:last-child {
+  border-right: 0;
+}
+
+.stat-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.stat-value {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
+}
+
+.stat-label {
+  color: var(--mute);
+  font-size: 14px;
+}
+
+/* ===== Ликвидные шопы ===== */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.filter-btn {
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+  color: var(--mute);
+  border: 1.5px solid var(--line-soft);
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  user-select: none;
+}
+
+.filter-btn:hover {
+  border-color: var(--fg);
+  color: var(--fg);
+}
+
+.filter-btn:active {
+  transform: scale(0.95);
+}
+
+.filter-btn.active {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.22);
+}
+
+.shops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  border-top: 2px solid var(--line);
+  border-left: 2px solid var(--line);
+  background: var(--surface);
+  backdrop-filter: blur(10px);
+}
+
+.shop-card {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 20px;
+  border-right: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.18s ease, box-shadow 0.25s ease;
+}
+
+.shop-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 28px rgba(255, 255, 255, 0.08);
+}
+
+.shop-card:active {
+  transform: scale(0.97);
+}
+
+.shop-card.hidden {
+  display: none;
+}
+
+.shop-card.fade-in {
+  animation: shopFade 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes shopFade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.shop-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.shop-name {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.shop-cat {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--mute);
+  margin-top: 4px;
+}
+
+.shop-region {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--line-soft);
+  padding: 3px 7px;
+  white-space: nowrap;
+}
+
+.shop-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--mute);
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.shop-limit {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+/* ===== Дроповоды и инфраструктура ===== */
+.drops-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+}
+
+.drops-table-wrap {
+  border-right: 2px solid var(--line);
+  overflow-x: auto;
+}
+
+.drops-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.drops-table th,
+.drops-table td {
+  padding: 16px 18px;
+  text-align: left;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.drops-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--mute);
+  border-bottom: 2px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.drops-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.drops-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.drops-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.drop-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.drops-info {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.drops-info h3 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.drops-info p {
+  margin: 0 0 18px;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.drops-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.drops-list li {
+  position: relative;
+  padding-left: 18px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.drops-list li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  color: var(--mute);
+}
+
+/* ===== Сетка тарифов ===== */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 60px rgba(255, 255, 255, 0.06);
+}
+
+.plan {
+  position: relative;
+  padding: 32px 28px;
+  border-right: 2px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.plan:last-child {
+  border-right: 0;
+}
+
+.plan:not(.hot):hover {
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 36px rgba(255, 255, 255, 0.07);
+}
+
+.plan.hot {
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: 0 0 48px rgba(255, 255, 255, 0.22);
+}
+
+.plan.clicked-flash {
+  animation: cardPulse 0.45s ease;
+}
+
+@keyframes cardPulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.985); }
+  100% { transform: scale(1); }
+}
+
+.plan-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.plan h3 {
+  margin: 0;
+  font-size: 23px;
+  letter-spacing: -0.02em;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  border: 1.5px solid currentColor;
+}
+
+.plan-desc {
+  font-size: 14px;
+  color: var(--mute);
+  margin: 8px 0 0;
+}
+
+.plan.hot .plan-desc {
+  color: #444;
+}
+
+.price {
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 14px 0 22px;
+  line-height: 1;
+}
+
+.price span {
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.65;
+  letter-spacing: 0;
+}
+
+.plan ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 28px;
+  flex: 1;
+}
+
+.plan li {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 11px;
+  font-size: 15px;
+}
+
+.plan li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  opacity: 0.65;
+}
+
+.plan .btn {
+  width: 100%;
+}
+
+.plan.hot .btn {
+  background: var(--bg);
+  color: var(--fg);
+  border-color: var(--bg);
+}
+
+.plan.hot .btn::before {
+  background: var(--fg);
+}
+
+.plan.hot .btn:hover {
+  color: var(--bg);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
+}
+
+/* ===== FAQ Аккордеон ===== */
+.faq-list {
+  border-top: 2px solid var(--line);
+}
+
+.faq-item {
+  border-bottom: 1px solid var(--line-soft);
+  transition: background-color 0.25s ease;
+}
+
+.faq-item:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.faq-trigger {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: left;
+  padding: 20px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.faq-trigger:active {
+  transform: scale(0.992);
+}
+
+.faq-icon {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.faq-icon::before,
+.faq-icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--fg);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.faq-icon::after {
+  transform: rotate(90deg);
+}
+
+.faq-item.open .faq-icon::after {
+  transform: rotate(0deg);
+  opacity: 0;
+}
+
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-item.open .faq-panel {
+  grid-template-rows: 1fr;
+}
+
+.faq-content {
+  overflow: hidden;
+}
+
+.faq-content p {
+  margin: 0;
+  padding: 0 8px 20px;
+  color: var(--mute);
+  max-width: 740px;
+  font-size: 15px;
+}
+
+/* ===== Футер ===== */
+footer {
+  padding: 40px 0 60px;
+  color: var(--mute);
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ===== Анимация появления при прокрутке ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  filter: blur(4px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.7s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.delay-1 { transition-delay: 0.08s; }
+.delay-2 { transition-delay: 0.16s; }
+.delay-3 { transition-delay: 0.24s; }
+
+/* ===== Модальное окно оформления ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.modal-backdrop.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal {
+  width: 100%;
+  max-width: 460px;
+  background: #080808;
+  border: 2px solid var(--fg);
+  padding: 32px;
+  position: relative;
+  box-shadow: 0 0 70px rgba(255, 255, 255, 0.18);
+  transform: translateY(22px) scale(0.96);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-backdrop.active .modal {
+  transform: translateY(0) scale(1);
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: 1px solid var(--line-soft);
+  color: var(--fg);
+  font-size: 20px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.modal-close:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.modal-close:active {
+  transform: scale(0.9);
+}
+
+.modal h3 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+.modal-sub {
+  margin: 0 0 24px;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+  color: var(--mute);
+}
+
+.field input {
+  width: 100%;
+  padding: 13px 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid var(--line-soft);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 15px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--fg);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.14);
+}
+
+.modal .btn {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.success-box {
+  display: none;
+  text-align: center;
+  padding: 12px 0 4px;
+}
+
+.success-box.active {
+  display: block;
+  animation: fadeInScale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.check-circle {
+  width: 58px;
+  height: 58px;
+  border: 2px solid var(--fg);
+  border-radius: 50%;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  box-shadow: 0 0 30px rgba(255, 255, 255, 0.28);
+}
+
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ===== Уведомление (Toast) ===== */
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 120;
+  background: var(--fg);
+  color: var(--bg);
+  border: 2px solid var(--fg);
+  padding: 14px 20px;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 10px 40px rgba(255, 255, 255, 0.25);
+  transform: translateY(120%);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+@media (max-width: 820px) {
+  .drops-layout { grid-template-columns: 1fr; }
+  .drops-table-wrap { border-right: 0; border-bottom: 2px solid var(--line); }
+}
+
+@media (max-width: 760px) {
+  .nav { display: none; }
+  header { padding: 56px 0 44px; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .stat-item { border-right: 0; border-bottom: 2px solid var(--line); }
+  .stat-item:last-child { border-bottom: 0; }
+  .plan { border-right: 0; border-bottom: 2px solid var(--line); }
+  .plan:last-child { border-bottom: 0; }
+  .toast { left: 16px; right: 16px; bottom: 16px; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; filter: none; }
+}
+</style>
 </head>
-
 <body>
 
-    <div class="bg-glow-layer" aria-hidden="true">
-        <div class="orb orb-1"></div>
-        <div class="orb orb-2"></div>
-        <div class="orb orb-3"></div>
-        <div class="cursor-glow" id="cursorGlow"></div>
+<div class="bg-glow-layer" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+</div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a href="#" class="brand">
+      <span class="status-dot" aria-hidden="true"></span>
+      РЕФАУНД
+    </a>
+    <nav class="nav" aria-label="Навигация">
+      <a href="#shops">Шопы</a>
+      <a href="#drops">Дроповоды</a>
+      <a href="#plans">Тарифы</a>
+      <a href="#faq">Вопросы</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+  <header>
+    <div class="eyebrow reveal">Официальный сервис • США и Европа</div>
+    <h1 class="reveal delay-1">РЕФАУНД.<br>Система и результат.</h1>
+    <p class="reveal delay-2">
+      Актуальная база ликвидных шопов США и Европы, проверенные дроповоды с чистыми жилыми адресами и полное сопровождение от оформления заказа до реализации товара.
+    </p>
+    <div class="hero-actions reveal delay-3">
+      <a class="btn" href="#plans">Выбрать тариф</a>
+      <a class="btn btn-outline" href="#shops">База шопов</a>
+    </div>
+  </header>
+
+  <section id="advantages">
+    <div class="section-head reveal">
+      <h2>Инфраструктура сервиса</h2>
+      <p class="section-note">Всё необходимое для стабильной работы собрано в одной закрытой системе.</p>
+    </div>
+    <div class="stats-grid reveal delay-1">
+      <div class="stat-item">
+        <div class="stat-value">45+</div>
+        <div class="stat-label">Актуальных ликвидных шопов с проверенными лимитами</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">6 стран</div>
+        <div class="stat-label">Прямые дроповоды: США, Германия, Испания, Франция, Дания, UK</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">24/7</div>
+        <div class="stat-label">Поддержка кураторов, контроль приёма и актуальные методы</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Секция: Ликвидные шопы -->
+  <section id="shops">
+    <div class="section-head reveal">
+      <h2>Ликвидные шопы</h2>
+      <p class="section-note">Проверенные площадки с высоким спросом на перепродаже. Нажмите на карточку, чтобы запросить условия по шопу.</p>
     </div>
 
-    <div class="topbar">
-        <div class="topbar-inner">
-            <a href="#" class="brand">
-                <span class="status-dot" aria-hidden="true"></span>
-                РЕФАУНД
-            </a>
-            <nav class="nav" aria-label="Навигация">
-                <a href="#advantages">Преимущества</a>
-                <a href="#plans">Тарифы</a>
-                <a href="#faq">Вопросы</a>
-            </nav>
+    <div class="filter-bar reveal delay-1" role="tablist" aria-label="Фильтр категорий шопов">
+      <button class="filter-btn active" type="button" data-filter="all">Все шопы</button>
+      <button class="filter-btn" type="button" data-filter="tech">Техника</button>
+      <button class="filter-btn" type="button" data-filter="luxury">Люкс и бренды</button>
+      <button class="filter-btn" type="button" data-filter="retail">Маркетплейсы</button>
+    </div>
+
+    <div class="shops-grid reveal delay-2" id="shopsGrid">
+      <div class="shop-card" data-cat="tech" onclick="selectShop('Apple Store', 'США / EU')">
+        <div class="shop-top">
+          <div>
+            <div class="shop-name">Apple Store</div>
+            <div class="shop-cat">Техника</div>
+          </div>
+          <span class="shop-region">US / EU</span>
         </div>
-    </div>
-
-    <main>
-        <header>
-            <div class="eyebrow reveal">Официальный магазин и байер-сервис</div>
-            <h1 class="reveal delay-1">РЕФАУНД.<br>Точный сервис.</h1>
-            <p class="reveal delay-2">
-                Магазин оригинальных товаров и персональный сервис выкупа с официальных площадок США и Европы.
-                Прозрачный расчёт, проверка качества и сопровождение на каждом этапе доставки.
-            </p>
-            <div class="hero-actions reveal delay-3">
-                <a class="btn" href="#plans">Выбрать тариф</a>
-                <a class="btn btn-outline" href="#faq">Условия работы</a>
-            </div>
-        </header>
-
-        <section id="advantages">
-            <div class="section-head reveal">
-                <h2>Стандарты работы</h2>
-                <p class="section-note">Фиксированные условия без скрытых комиссий и официальная поддержка клиентов.</p>
-            </div>
-            <div class="stats-grid reveal delay-1">
-                <div class="stat-item">
-                    <div class="stat-value">5 стран</div>
-                    <div class="stat-label">Прямые склады в США, Германии, Испании, Франции и Дании</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">100%</div>
-                    <div class="stat-label">Фотоотчёт и проверка подлинности каждого заказа перед отправкой</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">24/7</div>
-                    <div class="stat-label">Оперативная поддержка менеджера и трекинг в реальном времени</div>
-                </div>
-            </div>
-        </section>
-
-        <section id="plans">
-            <div class="section-head reveal">
-                <h2>Тарифы обслуживания</h2>
-                <p class="section-note">Выберите подходящий пакет услуг магазина «РЕФАУНД» для разовых покупок или
-                    регулярных заказов.</p>
-            </div>
-
-            <div class="grid">
-                <div class="plan reveal delay-1">
-                    <div class="plan-top">
-                        <h3>Старт</h3>
-                    </div>
-                    <p class="plan-desc">Базовый пакет для знакомства с сервисом и первых заказов.</p>
-                    <div class="price">$100 <span>/ мес</span></div>
-                    <ul>
-                        <li>Выкуп и доставка до 3 заказов из США и Германии</li>
-                        <li>Базовая проверка товара и фотоотчёт на складе</li>
-                        <li>Персональное сопровождение в течение 1 месяца</li>
-                        <li>Доступ к каналу с актуальными предложениями и скидками</li>
-                    </ul>
-                    <button class="btn" type="button" onclick="openOrder(this, 'Старт', '$100')">Оформить
-                        «Старт»</button>
-                </div>
-
-                <div class="plan hot reveal delay-2">
-                    <div class="plan-top">
-                        <h3>Про</h3>
-                        <span class="badge">Популярный</span>
-                    </div>
-                    <p class="plan-desc">Оптимальное решение для регулярных покупок по всему миру.</p>
-                    <div class="price">$500 <span>/ 3 мес</span></div>
-                    <ul>
-                        <li>Выкуп до 15 заказов с приоритетной обработкой</li>
-                        <li>Регионы: США, Германия, Дания, Испания, Франция</li>
-                        <li>Детальная проверка оригинальности и комплектации</li>
-                        <li>Личный менеджер и поддержка в течение 3 месяцев</li>
-                        <li>Страхование отправлений на весь маршрут доставки</li>
-                    </ul>
-                    <button class="btn" type="button" onclick="openOrder(this, 'Про', '$500')">Оформить «Про»</button>
-                </div>
-
-                <div class="plan reveal delay-3">
-                    <div class="plan-top">
-                        <h3>Премиум</h3>
-                    </div>
-                    <p class="plan-desc">Индивидуальный консьерж-сервис без ограничений по объёму.</p>
-                    <div class="price">$1 500 <span>/ год</span></div>
-                    <ul>
-                        <li>Безлимитное количество заказов в течение года</li>
-                        <li>Доступ к лимитированным релизам и закрытым коллекциям</li>
-                        <li>Выделенный консьерж-менеджер и ускоренная логистика</li>
-                        <li>Полное документальное сопровождение и приоритетный выкуп</li>
-                        <li>Расширенная гарантия сохранности каждого отправления</li>
-                    </ul>
-                    <button class="btn" type="button" onclick="openOrder(this, 'Премиум', '$1 500')">Оформить
-                        «Премиум»</button>
-                </div>
-            </div>
-        </section>
-
-        <section id="faq">
-            <div class="section-head reveal">
-                <h2>Частые вопросы</h2>
-                <p class="section-note">Ответы на основные вопросы по оформлению, доставке и гарантиям магазина.</p>
-            </div>
-
-            <div class="faq-list reveal delay-1">
-                <div class="faq-item">
-                    <button class="faq-trigger" type="button" aria-expanded="false">
-                        <span>Как проходит оформление заказа в магазине «РЕФАУНД»?</span>
-                        <span class="faq-icon" aria-hidden="true"></span>
-                    </button>
-                    <div class="faq-panel">
-                        <div class="faq-content">
-                            <p>После выбора тарифа вы оставляете заявку с контактными данными. Персональный менеджер
-                                связывается с вами в течение 15 минут, согласовывает детали заказа и направляет
-                                официальный счёт на оплату.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-trigger" type="button" aria-expanded="false">
-                        <span>Из каких стран осуществляется выкуп и доставка товаров?</span>
-                        <span class="faq-icon" aria-hidden="true"></span>
-                    </button>
-                    <div class="faq-panel">
-                        <div class="faq-content">
-                            <p>Мы работаем с проверенными зарубежными складами и официальными ритейлерами в США,
-                                Германии, Франции, Испании и Дании. Для клиентов тарифа «Премиум» доступен
-                                индивидуальный выкуп из других стран по запросу.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-trigger" type="button" aria-expanded="false">
-                        <span>Какие гарантии качества и подлинности вы предоставляете?</span>
-                        <span class="faq-icon" aria-hidden="true"></span>
-                    </button>
-                    <div class="faq-panel">
-                        <div class="faq-content">
-                            <p>Все позиции выкупаются исключительно в официальных магазинах и у авторизованных
-                                дистрибьюторов. Перед отправкой товар проходит визуальный осмотр, сверку размеров и
-                                подробную фотофиксацию на складе.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <button class="faq-trigger" type="button" aria-expanded="false">
-                        <span>Возможен ли возврат средств или изменение тарифа?</span>
-                        <span class="faq-icon" aria-hidden="true"></span>
-                    </button>
-                    <div class="faq-panel">
-                        <div class="faq-content">
-                            <p>Да. Вы можете перейти на более высокий тариф с доплатой разницы в любой момент, а также
-                                оформить возврат средств в соответствии с условиями договора до начала фактического
-                                выкупа заказа.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <footer>
-            <div>© 2026 Магазин «РЕФАУНД». Все права защищены.</div>
-            <div>Официальный сервис выкупа и доставки</div>
-        </footer>
-    </main>
-
-    <!-- Модальное окно заявки -->
-    <div class="modal-backdrop" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-        <div class="modal">
-            <button class="modal-close" type="button" aria-label="Закрыть окно" onclick="closeOrder()">×</button>
-
-            <div id="orderFormWrap">
-                <h3 id="modalTitle">Оформление тарифа</h3>
-                <p class="modal-sub" id="modalSub">Выбран пакет: Старт — $100</p>
-
-                <form id="orderForm">
-                    <div class="field">
-                        <label for="clientName">Ваше имя</label>
-                        <input id="clientName" type="text" placeholder="Александр" required>
-                    </div>
-                    <div class="field">
-                        <label for="clientContact">Telegram или Email</label>
-                        <input id="clientContact" type="text" placeholder="@username или mail@example.com" required>
-                    </div>
-                    <button class="btn" type="submit">Подтвердить заявку</button>
-                </form>
-            </div>
-
-            <div class="success-box" id="orderSuccess">
-                <div class="check-circle">✓</div>
-                <h3>Заявка принята</h3>
-                <p class="modal-sub" id="successText">Менеджер магазина «РЕФАУНД» свяжется с вами в ближайшее время.</p>
-                <button class="btn" type="button" onclick="closeOrder()">Готово</button>
-            </div>
+        <div class="shop-meta">
+          <span>Лимит до</span>
+          <span class="shop-limit">$3 500</span>
         </div>
+      </div>
+
+      <div class="shop-card" data-cat="retail" onclick="selectShop('Amazon', 'US / DE / ES / FR')">
+        <div class="shop-top">
+          <div>
+            <div class="shop-name">Amazon</div>
+            <div class="shop-cat">Маркетплейс</div>
+          </div>
+          <span class="shop-region">US / DE / ES</span>
+        </div>
+        <div class="shop-meta">
+          <span>Лимит до</span>
+          <span class="shop-limit">$5 000</span>
+        </div>
+      </div>
+
+      <div class="shop-card" data-cat="luxury" onclick="selectShop('Farfetch', 'EU / US')">
+        <div class="shop-top">
+          <div>
+            <div class="shop-name">Farfetch</div>
+            <div class="shop-cat">Люкс и одежда</div>
+          </div>
+          <span class="shop-region">EU / US</span>
+        </div>
+        <div class="shop-meta">
+          <span>Лимит до</span>
+          <span class="shop-limit">$4 000</span>
+        </div>
+      </div>
+
+      <div class="shop-card" data-cat="tech" onclick="selectShop('Best Buy', 'США')">
+        <div class="shop-top">
+          <div>
+            <div class="shop-name">Best Buy</div>
+            <div class="shop-cat">Электроника</div>
+          </div>
+          <span class="shop-region">US</span>
+        </div>
+        <div class="shop-meta">
+          <span>Лимит до</span>
+          <span class="shop-limit">$2 500</span>
+        </div>
+      </div>
+
+      <div class="shop-card" data-cat="luxury" onclick="selectShop('StockX', 'US / EU')">
+        <div class="shop-top">
+          <div>
+            <div class="shop-name">StockX</div>
+            <div class="shop-cat">Кроссовки и лимит</div>
+          </div>
+          <span class="shop-region">US / EU</span>
+        </div>
+        <div class="shop-meta">
+          <span>Лимит до</span>
+          <span class="shop-limit">$2 000</span>
+        </div>
+      </div>
+
+      <div class="shop-card" data-cat="luxury" onclick="selectShop('Zalando', 'DE / FR / ES / DK')">
+        <div class="shop-top">
+          <div>
+            <div class="shop-name">Zalando</div>
+            <div class="shop-cat">Одежда и обувь</div>
+          </div>
+          <span class="shop-region">DE / FR / DK</span>
+        </div>
+        <div class="shop-meta">
+          <span>Лимит до</span>
+          <span class="shop-limit">€2 200</span>
+        </div>
+      </div>
+
+      <div class="shop-card" data-cat="tech" onclick="selectShop('Dyson', 'US / DE / UK')">
+        <div class="shop-top">
+          <div>
+            <div class="shop-name">Dyson</div>
+            <div class="shop-cat">Техника</div>
+          </div>
+          <span class="shop-region">US / DE / UK</span>
+        </div>
+        <div class="shop-meta">
+          <span>Лимит до</span>
+          <span class="shop-limit">$1 800</span>
+        </div>
+      </div>
+
+      <div class="shop-card" data-cat="luxury" onclick="selectShop('SSENSE', 'US / EU')">
+        <div class="shop-top">
+          <div>
+            <div class="shop-name">SSENSE</div>
+            <div class="shop-cat">Дизайнерский люкс</div>
+          </div>
+          <span class="shop-region">US / EU</span>
+        </div>
+        <div class="shop-meta">
+          <span>Лимит до</span>
+          <span class="shop-limit">$3 000</span>
+        </div>
+      </div>
+
+      <div class="shop-card" data-cat="tech" onclick="selectShop('MediaMarkt', 'DE / ES')">
+        <div class="shop-top">
+          <div>
+            <div class="shop-name">MediaMarkt</div>
+            <div class="shop-cat">Электроника</div>
+          </div>
+          <span class="shop-region">DE / ES</span>
+        </div>
+        <div class="shop-meta">
+          <span>Лимит до</span>
+          <span class="shop-limit">€2 500</span>
+        </div>
+      </div>
+
+      <div class="shop-card" data-cat="luxury" onclick="selectShop('Nike', 'US / EU')">
+        <div class="shop-top">
+          <div>
+            <div class="shop-name">Nike</div>
+            <div class="shop-cat">Спорт и обувь</div>
+          </div>
+          <span class="shop-region">US / EU</span>
+        </div>
+        <div class="shop-meta">
+          <span>Лимит до</span>
+          <span class="shop-limit">$1 500</span>
+        </div>
+      </div>
+
+      <div class="shop-card" data-cat="retail" onclick="selectShop('Nordstrom', 'США')">
+        <div class="shop-top">
+          <div>
+            <div class="shop-name">Nordstrom</div>
+            <div class="shop-cat">Универмаг люкс</div>
+          </div>
+          <span class="shop-region">US</span>
+        </div>
+        <div class="shop-meta">
+          <span>Лимит до</span>
+          <span class="shop-limit">$3 000</span>
+        </div>
+      </div>
+
+      <div class="shop-card" data-cat="retail" onclick="selectShop('Sephora', 'US / FR / DE')">
+        <div class="shop-top">
+          <div>
+            <div class="shop-name">Sephora</div>
+            <div class="shop-cat">Парфюм и косметика</div>
+          </div>
+          <span class="shop-region">US / FR / DE</span>
+        </div>
+        <div class="shop-meta">
+          <span>Лимит до</span>
+          <span class="shop-limit">$1 200</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Секция: Дроповоды -->
+  <section id="drops">
+    <div class="section-head reveal">
+      <h2>Дроповоды и приём</h2>
+      <p class="section-note">Прямые контакты проверенных дроповодов с приватными адресами, перепаком и быстрой отправкой.</p>
     </div>
 
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="drops-layout reveal delay-1">
+      <div class="drops-table-wrap">
+        <table class="drops-table">
+          <thead>
+            <tr>
+              <th>Регион</th>
+              <th>Тип адресов</th>
+              <th>Услуги</th>
+              <th>Статус</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>США (DE, OR, MT)</strong></td>
+              <td>Приватные жилые (Tax-Free)</td>
+              <td>Приём, фото, пересыл, скуп</td>
+              <td><span class="drop-status"><span class="status-dot"></span>Активно</span></td>
+            </tr>
+            <tr>
+              <td><strong>Германия (DE)</strong></td>
+              <td>Реальные адреса / Packstation</td>
+              <td>Приём под подпись, перепак</td>
+              <td><span class="drop-status"><span class="status-dot"></span>Активно</span></td>
+            </tr>
+            <tr>
+              <td><strong>Франция (FR)</strong></td>
+              <td>Жилые адреса (Residential)</td>
+              <td>Приём, пересыл в EU/UA</td>
+              <td><span class="drop-status"><span class="status-dot"></span>Активно</span></td>
+            </tr>
+            <tr>
+              <td><strong>Испания (ES)</strong></td>
+              <td>Приватные дропы</td>
+              <td>Приём техники и брендов</td>
+              <td><span class="drop-status"><span class="status-dot"></span>Активно</span></td>
+            </tr>
+            <tr>
+              <td><strong>Дания (DK)</strong></td>
+              <td>Закрытая база адресов</td>
+              <td>Приём, переупаковка, трек</td>
+              <td><span class="drop-status"><span class="status-dot"></span>Активно</span></td>
+            </tr>
+            <tr>
+              <td><strong>Великобритания (UK)</strong></td>
+              <td>Жилые адреса (Лондон)</td>
+              <td>Приём люкса, передача скупу</td>
+              <td><span class="drop-status"><span class="status-dot"></span>Под запрос</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-    <script>
-        // 1. Плавное белое свечение за курсором
-        const cursorGlow = document.getElementById('cursorGlow');
-        let mouseX = window.innerWidth / 2;
-        let mouseY = window.innerHeight / 2;
-        let glowX = mouseX;
-        let glowY = mouseY;
+      <div class="drops-info">
+        <div>
+          <h3>Проверенная сеть дроповодов</h3>
+          <p>
+            Все дроповоды проходят проверку депозитом и работают с нами на постоянной основе. Никаких заезженных посредников и проблем с отменами заказов.
+          </p>
+          <ul class="drops-list">
+            <li>Чистые жилые адреса под каждый конкретный шоп</li>
+            <li>Приём посылок с подписью (Signature Required)</li>
+            <li>Подробный фотоотчёт в день получения пака</li>
+            <li>Оперативный пересыл или сдача проверенным скупам (70–82%)</li>
+          </ul>
+        </div>
+        <button class="btn" type="button" onclick="openOrder(this, 'Доступ к дроповодам', 'Включено в тариф')">Запросить контакты</button>
+      </div>
+    </div>
+  </section>
 
-        window.addEventListener('pointermove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            cursorGlow.style.opacity = '1';
-        });
+  <!-- Секция: Тарифы -->
+  <section id="plans">
+    <div class="section-head reveal">
+      <h2>Тарифы доступа</h2>
+      <p class="section-note">Выберите пакет магазина «РЕФАУНД» с нужным объёмом ликвидных шопов, контактов дроповодов и менторства.</p>
+    </div>
 
-        window.addEventListener('pointerleave', () => {
-            cursorGlow.style.opacity = '0';
-        });
+    <div class="grid">
+      <div class="plan reveal delay-1">
+        <div class="plan-top">
+          <h3>Старт</h3>
+        </div>
+        <p class="plan-desc">Базовый комплект для уверенного запуска первых заказов.</p>
+        <div class="price">$100</div>
+        <ul>
+          <li>10 актуальных ликвидных шопов (США, Германия)</li>
+          <li>2 проверенных дроповода: США (Tax-Free) и Германия</li>
+          <li>Полное менторство и сопровождение — 1 месяц</li>
+          <li>Доступ в закрытый чат с базой знаний и обновлениями</li>
+        </ul>
+        <button class="btn" type="button" onclick="openOrder(this, 'Старт', '$100')">Оформить «Старт»</button>
+      </div>
 
-        function animateGlow() {
-            glowX += (mouseX - glowX) * 0.08;
-            glowY += (mouseY - glowY) * 0.08;
-            cursorGlow.style.transform = `translate3d(${glowX - 220}px, ${glowY - 220}px, 0)`;
-            requestAnimationFrame(animateGlow);
-        }
-        animateGlow();
+      <div class="plan hot reveal delay-2">
+        <div class="plan-top">
+          <h3>Про</h3>
+          <span class="badge">Популярный</span>
+        </div>
+        <p class="plan-desc">Расширенная база шопов, европейские дроповоды и скуп-сервис.</p>
+        <div class="price">$500</div>
+        <ul>
+          <li>30+ ликвидных шопов (техника, люкс, маркетплейсы)</li>
+          <li>5 прямых дроповодов с приватными адресами</li>
+          <li>Регионы: США, Германия, Дания, Испания, Франция</li>
+          <li>Полное личное менторство — 3 месяца</li>
+          <li>Контакты проверенных скупов с быстрой выплатой</li>
+        </ul>
+        <button class="btn" type="button" onclick="openOrder(this, 'Про', '$500')">Оформить «Про»</button>
+      </div>
 
-        // 2. Анимация волны (Ripple) и кольца при нажатии
-        function spawnClickRing(x, y) {
-            const ring = document.createElement('span');
-            ring.className = 'click-ring';
-            ring.style.left = `${x}px`;
-            ring.style.top = `${y}px`;
-            document.body.appendChild(ring);
-            ring.addEventListener('animationend', () => ring.remove());
-        }
+      <div class="plan reveal delay-3">
+        <div class="plan-top">
+          <h3>Премиум</h3>
+        </div>
+        <p class="plan-desc">Максимальный доступ ко всей приватной инфраструктуре сервиса.</p>
+        <div class="price">$1 500</div>
+        <ul>
+          <li>Вся закрытая база из 45+ ликвидных шопов (US / EU / UK)</li>
+          <li>Приватные дроповоды без очередей и ограничений по пакам</li>
+          <li>Индивидуальное сопровождение и разбор кейсов — 1 год</li>
+          <li>Приоритетная выдача свежих методов и обходов</li>
+          <li>Прямая связь с куратором и персональные условия у скупов</li>
+        </ul>
+        <button class="btn" type="button" onclick="openOrder(this, 'Премиум', '$1 500')">Оформить «Премиум»</button>
+      </div>
+    </div>
+  </section>
 
-        document.addEventListener('pointerdown', (e) => {
-            const btn = e.target.closest('.btn');
-            if (btn) {
-                const rect = btn.getBoundingClientRect();
-                const size = Math.max(rect.width, rect.height);
-                const ripple = document.createElement('span');
-                ripple.className = 'ripple';
-                ripple.style.width = `${size}px`;
-                ripple.style.height = `${size}px`;
-                ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
-                ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
-                btn.appendChild(ripple);
-                ripple.addEventListener('animationend', () => ripple.remove());
-                spawnClickRing(e.clientX, e.clientY);
-            }
-        });
+  <!-- Секция: FAQ -->
+  <section id="faq">
+    <div class="section-head reveal">
+      <h2>Частые вопросы</h2>
+      <p class="section-note">Основные детали по работе с ликвидными шопами, дроповодами и получению доступа.</p>
+    </div>
 
-        // 3. Плавное появление элементов при прокрутке
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.12 });
+    <div class="faq-list reveal delay-1">
+      <div class="faq-item">
+        <button class="faq-trigger" type="button" aria-expanded="false">
+          <span>Что входит в базу ликвидных шопов?</span>
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-panel">
+          <div class="faq-content">
+            <p>По каждой площадке вы получаете актуальный регламент: рабочие лимиты по сумме и количеству позиций, подходящие страны и платёжные методы, требования к адресам и проверенные сценарии обработки.</p>
+          </div>
+        </div>
+      </div>
 
-        document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+      <div class="faq-item">
+        <button class="faq-trigger" type="button" aria-expanded="false">
+          <span>Как организована работа с дроповодами?</span>
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-panel">
+          <div class="faq-content">
+            <p>Мы выдаём прямые проверенные контакты дроповодов в США и Европе. Вы получаете чистый жилой адрес, оформляете доставку, после чего дроповод принимает посылку, присылает фотоотчёт и отправляет её на указанный адрес или передаёт нашему скупу.</p>
+          </div>
+        </div>
+      </div>
 
-        // 4. Плавный FAQ аккордеон
-        document.querySelectorAll('.faq-trigger').forEach((trigger) => {
-            trigger.addEventListener('click', () => {
-                const item = trigger.closest('.faq-item');
-                const isOpen = item.classList.contains('open');
+      <div class="faq-item">
+        <button class="faq-trigger" type="button" aria-expanded="false">
+          <span>Как быстро обновляются списки шопов и методы?</span>
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-panel">
+          <div class="faq-content">
+            <p>База актуализируется еженедельно. При изменении лимитов или правил конкретного магазина информация сразу публикуется в закрытом канале с готовыми альтернативами.</p>
+          </div>
+        </div>
+      </div>
 
-                document.querySelectorAll('.faq-item.open').forEach((openItem) => {
-                    openItem.classList.remove('open');
-                    openItem.querySelector('.faq-trigger').setAttribute('aria-expanded', 'false');
-                });
+      <div class="faq-item">
+        <button class="faq-trigger" type="button" aria-expanded="false">
+          <span>Можно ли перейти на более высокий тариф позже?</span>
+          <span class="faq-icon" aria-hidden="true"></span>
+        </button>
+        <div class="faq-panel">
+          <div class="faq-content">
+            <p>Да, апгрейд с «Старт» до «Про» или «Премиум» доступен в любой момент — достаточно доплатить разницу между пакетами.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-                if (!isOpen) {
-                    item.classList.add('open');
-                    trigger.setAttribute('aria-expanded', 'true');
-                }
-            });
-        });
+  <footer>
+    <div>© 2026 РЕФАУНД. Все права защищены.</div>
+    <div>Ликвидные шопы • Дроповоды • Сопровождение</div>
+  </footer>
+</main>
 
-        // 5. Модальное окно и уведомления
-        const modal = document.getElementById('orderModal');
-        const modalSub = document.getElementById('modalSub');
-        const orderFormWrap = document.getElementById('orderFormWrap');
-        const orderSuccess = document.getElementById('orderSuccess');
-        const successText = document.getElementById('successText');
-        const orderForm = document.getElementById('orderForm');
-        const toast = document.getElementById('toast');
+<!-- Модальное окно заявки -->
+<div class="modal-backdrop" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="modal-close" type="button" aria-label="Закрыть окно" onclick="closeOrder()">×</button>
 
-        let selectedPlan = '';
-        let selectedPrice = '';
-        let toastTimer;
+    <div id="orderFormWrap">
+      <h3 id="modalTitle">Оформление доступа</h3>
+      <p class="modal-sub" id="modalSub">Выбран пакет: Старт — $100</p>
 
-        function showToast(text) {
-            toast.textContent = text;
-            toast.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
-        }
+      <form id="orderForm">
+        <div class="field">
+          <label for="clientName">Ваше имя или ник</label>
+          <input id="clientName" type="text" placeholder="Александр" required>
+        </div>
+        <div class="field">
+          <label for="clientContact">Telegram для связи</label>
+          <input id="clientContact" type="text" placeholder="@username" required>
+        </div>
+        <button class="btn" type="submit">Отправить заявку</button>
+      </form>
+    </div>
 
-        function openOrder(buttonEl, planName, price) {
-            const card = buttonEl.closest('.plan');
-            if (card) {
-                card.classList.remove('clicked-flash');
-                void card.offsetWidth;
-                card.classList.add('clicked-flash');
-            }
+    <div class="success-box" id="orderSuccess">
+      <div class="check-circle">✓</div>
+      <h3>Заявка принята</h3>
+      <p class="modal-sub" id="successText">Менеджер «РЕФАУНД» свяжется с вами в ближайшее время.</p>
+      <button class="btn" type="button" onclick="closeOrder()">Готово</button>
+    </div>
+  </div>
+</div>
 
-            selectedPlan = planName;
-            selectedPrice = price;
-            modalSub.textContent = `Выбран тариф «${planName}» — ${price}`;
-            orderForm.reset();
-            orderFormWrap.style.display = 'block';
-            orderSuccess.classList.remove('active');
-            modal.classList.add('active');
-        }
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-        function closeOrder() {
-            modal.classList.remove('active');
-        }
+<script>
+// 1. Плавное белое свечение за курсором
+const cursorGlow = document.getElementById('cursorGlow');
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+let glowX = mouseX;
+let glowY = mouseY;
 
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeOrder();
-        });
+window.addEventListener('pointermove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursorGlow.style.opacity = '1';
+});
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modal.classList.contains('active')) {
-                closeOrder();
-            }
-        });
+window.addEventListener('pointerleave', () => {
+  cursorGlow.style.opacity = '0';
+});
 
-        orderForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const name = document.getElementById('clientName').value.trim();
-            orderFormWrap.style.display = 'none';
-            successText.textContent = `${name}, заявка на тариф «${selectedPlan}» (${selectedPrice}) успешно оформлена. Менеджер свяжется с вами в ближайшее время.`;
-            orderSuccess.classList.add('active');
-            showToast(`Заявка на тариф «${selectedPlan}» отправлена`);
-        });
-    </script>
+function animateGlow() {
+  glowX += (mouseX - glowX) * 0.08;
+  glowY += (mouseY - glowY) * 0.08;
+  cursorGlow.style.transform = `translate3d(${glowX - 220}px, ${glowY - 220}px, 0)`;
+  requestAnimationFrame(animateGlow);
+}
+animateGlow();
+
+// 2. Анимация волны (Ripple) и кольца при нажатии
+function spawnClickRing(x, y) {
+  const ring = document.createElement('span');
+  ring.className = 'click-ring';
+  ring.style.left = `${x}px`;
+  ring.style.top = `${y}px`;
+  document.body.appendChild(ring);
+  ring.addEventListener('animationend', () => ring.remove());
+}
+
+document.addEventListener('pointerdown', (e) => {
+  const target = e.target.closest('.btn, .filter-btn, .shop-card');
+  if (target) {
+    const rect = target.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    ripple.style.width = `${size}px`;
+    ripple.style.height = `${size}px`;
+    ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+    ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+    target.appendChild(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove());
+    spawnClickRing(e.clientX, e.clientY);
+  }
+});
+
+// 3. Фильтрация ликвидных шопов
+const filterButtons = document.querySelectorAll('.filter-btn');
+const shopCards = document.querySelectorAll('.shop-card');
+
+filterButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    filterButtons.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+
+    shopCards.forEach((card) => {
+      const match = filter === 'all' || card.dataset.cat === filter;
+      if (match) {
+        card.classList.remove('hidden');
+        card.classList.remove('fade-in');
+        void card.offsetWidth;
+        card.classList.add('fade-in');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  });
+});
+
+// 4. Плавное появление элементов при прокрутке
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+// 5. Плавный FAQ аккордеон
+document.querySelectorAll('.faq-trigger').forEach((trigger) => {
+  trigger.addEventListener('click', () => {
+    const item = trigger.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+
+    document.querySelectorAll('.faq-item.open').forEach((openItem) => {
+      openItem.classList.remove('open');
+      openItem.querySelector('.faq-trigger').setAttribute('aria-expanded', 'false');
+    });
+
+    if (!isOpen) {
+      item.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+    }
+  });
+});
+
+// 6. Модальное окно и уведомления
+const modal = document.getElementById('orderModal');
+const modalSub = document.getElementById('modalSub');
+const orderFormWrap = document.getElementById('orderFormWrap');
+const orderSuccess = document.getElementById('orderSuccess');
+const successText = document.getElementById('successText');
+const orderForm = document.getElementById('orderForm');
+const toast = document.getElementById('toast');
+
+let selectedPlan = '';
+let selectedPrice = '';
+let toastTimer;
+
+function showToast(text) {
+  toast.textContent = text;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+function selectShop(shopName, region) {
+  selectedPlan = `Шоп: ${shopName}`;
+  selectedPrice = region;
+  modalSub.textContent = `Запрос условий по шопу «${shopName}» (${region})`;
+  orderForm.reset();
+  orderFormWrap.style.display = 'block';
+  orderSuccess.classList.remove('active');
+  modal.classList.add('active');
+}
+
+function openOrder(buttonEl, planName, price) {
+  const card = buttonEl.closest('.plan');
+  if (card) {
+    card.classList.remove('clicked-flash');
+    void card.offsetWidth;
+    card.classList.add('clicked-flash');
+  }
+
+  selectedPlan = planName;
+  selectedPrice = price;
+  modalSub.textContent = `Выбрано: «${planName}» — ${price}`;
+  orderForm.reset();
+  orderFormWrap.style.display = 'block';
+  orderSuccess.classList.remove('active');
+  modal.classList.add('active');
+}
+
+function closeOrder() {
+  modal.classList.remove('active');
+}
+
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) closeOrder();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modal.classList.contains('active')) {
+    closeOrder();
+  }
+});
+
+orderForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = document.getElementById('clientName').value.trim();
+  orderFormWrap.style.display = 'none';
+  successText.textContent = `${name}, заявка по направлению «${selectedPlan}» (${selectedPrice}) принята. Менеджер напишет вам в Telegram.`;
+  orderSuccess.classList.add('active');
+  showToast(`Заявка «${selectedPlan}» отправлена`);
+});
+</script>
 </body>
-
 </html>
